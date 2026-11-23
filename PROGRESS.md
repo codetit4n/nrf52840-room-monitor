@@ -8,30 +8,34 @@
 ## 2. TIMER-based Delays
 
 - [x] Implement TIMER initialization and start/stop functions
-- [x] Implement delay function using TIMER
-- [x] Test TIMER delay blocking
+- [x] Implement delay functions using TIMER
+- [x] Test TIMER-based blocking delays
 
 ## 3. I²C (TWIM) Driver
 
 - [x] Implement TWIM initialization using registers and EasyDMA
-- [ ] Implement blocking read/write operations
-- [ ] Handle errors and timeouts
-- [ ] Verify I²C communication
+- [x] Implement blocking read/write operations
+- [x] Implement error handling, timeouts, and peripheral recovery
+- [ ] Debug I²C communication (ANACK/DNACK errors)
+- [ ] Verify successful read/write transactions
 
 ## 4. SHT31 Sensor
 
+- [ ] Verify sensor communication using status register
 - [ ] Implement measurement commands and data reading
 - [ ] Validate CRC and convert raw temperature/humidity values
 - [ ] Verify readings over UART
 
 ## 5. LCD Display
 
-- [ ] Identify I²C backpack controller and address
+- [x] Identify I²C backpack controller and verify power/contrast
+- [ ] Confirm LCD I²C address
 - [ ] Implement LCD initialization and text output
 - [ ] Display temperature and humidity
 
 ## 6. Integration
 
+- [ ] Update measurements approximately every 10 seconds
 - [ ] Handle sensor errors
 - [ ] Test continuous operation
 - [ ] Document wiring and add demo
