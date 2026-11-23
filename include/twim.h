@@ -10,6 +10,10 @@
 #define TWIM0_FREQUENCY REG32(NRF_TWIM0_BASE + 0x524)
 #define TWIM0_INTENCLR REG32(NRF_TWIM0_BASE + 0x308)
 #define TWIM0_ADDRESS REG32(NRF_TWIM0_BASE + 0x588)
+#define TWIM0_SHORTS REG32(NRF_TWIM0_BASE + 0x200)
+#define TWIM0_ERRORSRC REG32(NRF_TWIM0_BASE + 0x4C4)
+#define TWIM0_RXD_AMOUNT REG32(NRF_TWIM0_BASE + 0x53C)
+#define TWIM0_TXD_AMOUNT REG32(NRF_TWIM0_BASE + 0x54C)
 
 #define TWIM0_RXD_PTR REG32(NRF_TWIM0_BASE + 0x534)
 #define TWIM0_RXD_MAXCNT REG32(NRF_TWIM0_BASE + 0x538)
@@ -32,6 +36,14 @@
 #define TWIM0_EVENTS_LASTRX REG32(NRF_TWIM0_BASE + 0x15C)
 #define TWIM0_EVENTS_LASTTX REG32(NRF_TWIM0_BASE + 0x160)
 
+// Error sources
+#define TWIM_ERROR_OVERRUN (1u << 0)
+#define TWIM_ERROR_ANACK (1u << 1)
+#define TWIM_ERROR_DNACK (1u << 2)
+
+#define TWIM_ALL_ERRORS                                                        \
+  (TWIM_ERROR_OVERRUN | TWIM_ERROR_ANACK | TWIM_ERROR_DNACK)
+
 void init_twim0(void);
-int read_i2c(uint8_t addr, uint8_t *rx_buf, size_t rx_len);
-int write_i2c(uint8_t addr, uint8_t *tx_buf, uint32_t tx_len);
+int i2c_read(uint8_t addr, uint8_t *rx_buf, size_t rx_len);
+int i2c_write(uint8_t addr, uint8_t *tx_buf, size_t tx_len);

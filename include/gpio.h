@@ -12,3 +12,5 @@ void set_pin_output(uint8_t pin);
 void set_pin_input(uint8_t pin);
 void set_pin_high(uint8_t pin);
 void set_pin_low(uint8_t pin);
+
+void set_pin_i2c(uint8_t pin);

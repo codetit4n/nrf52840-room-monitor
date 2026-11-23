@@ -13,6 +13,18 @@ void *mem_cpy(void *dest, const void *src, size_t n) {
   return dest;
 }
 
+uint8_t format_hex8(uint8_t value, uint8_t *out) {
+  const char hex[] = "0123456789ABCDEF";
+
+  if (out == NULL)
+    return 0;
+
+  out[0] = hex[(value >> 4) & 0x0F];
+  out[1] = hex[value & 0x0F];
+
+  return 2;
+}
+
 uint8_t format_u32(uint32_t value, uint8_t *out) {
 
   uint8_t tmp[10];
