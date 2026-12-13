@@ -3,7 +3,7 @@
 ## 1. Project Setup
 
 - [x] Set up bare-metal project with existing UARTE logger and TIMER driver
-- [x] Connect SHT31 sensor and I²C LCD
+- [x] Connect SHT31 sensor and I²C LCD through TXS0108E level shifter
 
 ## 2. TIMER-based Delays
 
@@ -16,26 +16,29 @@
 - [x] Implement TWIM initialization using registers and EasyDMA
 - [x] Implement blocking read/write operations
 - [x] Implement error handling, timeouts, and peripheral recovery
-- [ ] Debug I²C communication (ANACK/DNACK errors)
-- [ ] Verify successful read/write transactions
+- [x] Debug I²C communication (ANACK/DNACK errors)
+- [x] Verify successful read/write transactions using logic analyzer
 
 ## 4. SHT31 Sensor
 
-- [ ] Verify sensor communication using status register
-- [ ] Implement measurement commands and data reading
-- [ ] Validate CRC and convert raw temperature/humidity values
-- [ ] Verify readings over UART
+- [x] Verify sensor communication over I²C
+- [x] Implement measurement commands and data reading
+- [x] Implement CRC-8 validation
+- [x] Convert raw data to temperature (°C) and relative humidity (%RH)
+- [x] Verify continuous readings over UART
 
 ## 5. LCD Display
 
-- [x] Identify I²C backpack controller and verify power/contrast
-- [ ] Confirm LCD I²C address
-- [ ] Implement LCD initialization and text output
+- [x] Identify PCF8574 I²C backpack controller and verify power/contrast
+- [x] Confirm LCD I²C address (`0x20`)
+- [ ] Implement LCD initialization in 4-bit mode
+- [ ] Implement character and text output
 - [ ] Display temperature and humidity
 
 ## 6. Integration
 
-- [ ] Update measurements approximately every 10 seconds
-- [ ] Handle sensor errors
+- [ ] Display updated measurements every 5 seconds
+- [x] Handle SHT31 communication and CRC errors
+- [ ] Handle LCD communication errors
 - [ ] Test continuous operation
 - [ ] Document wiring and add demo

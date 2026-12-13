@@ -3,8 +3,12 @@
 #include "gpio.h"
 #include "timer.h"
 #include "uarte.h"
+#include "utils.h"
 
 #define I2C_TIMEOUT_TICKS 10000000u // 10 seconds at 1 MHz
+
+#define TWIM_SHORT_LASTTX_STOP (1u << 9)
+#define TWIM_SHORT_LASTRX_STOP (1u << 12)
 
 void init_twim0(void) {
   // interrupts not needed in the project
@@ -82,8 +86,8 @@ int i2c_read(uint8_t addr, uint8_t *rx_buf, size_t rx_len) {
   TWIM0_RXD_PTR = (uintptr_t)rx_buf;
   TWIM0_RXD_MAXCNT = (uint32_t)rx_len;
 
-  // no hardware shortcuts
-  TWIM0_SHORTS = 0;
+  // automatically trigger STOP on LASTRX
+  TWIM0_SHORTS = TWIM_SHORT_LASTRX_STOP;
 
   // clear previous events and errors
   TWIM0_EVENTS_STOPPED = 0;
@@ -113,8 +117,10 @@ int i2c_read(uint8_t addr, uint8_t *rx_buf, size_t rx_len) {
     }
   }
 
-  // request STOP, including after errors
-  TWIM0_TASKS_STOP = 1;
+  // request STOP only on error or timeout
+  if (result != 0) {
+    TWIM0_TASKS_STOP = 1;
+  }
 
   start_tick = read_ctr();
 
@@ -127,7 +133,6 @@ int i2c_read(uint8_t addr, uint8_t *rx_buf, size_t rx_len) {
                   sizeof("ERROR: i2c_read() timeout waiting for STOPPED\r\n") -
                       1);
 
-      // peripheral recovery required
       recover_twim0();
       return -3;
     }
@@ -197,8 +202,8 @@ int i2c_write(uint8_t addr, uint8_t *tx_buf, size_t tx_len) {
   TWIM0_TXD_PTR = (uintptr_t)tx_buf;
   TWIM0_TXD_MAXCNT = (uint32_t)tx_len;
 
-  // no hardware shortcuts
-  TWIM0_SHORTS = 0;
+  // automatically trigger STOP on LASTTX
+  TWIM0_SHORTS = TWIM_SHORT_LASTTX_STOP;
 
   // clear previous events and errors
   TWIM0_EVENTS_STOPPED = 0;
@@ -228,8 +233,10 @@ int i2c_write(uint8_t addr, uint8_t *tx_buf, size_t tx_len) {
     }
   }
 
-  // request STOP, including after errors
-  TWIM0_TASKS_STOP = 1;
+  // request STOP only on error or timeout
+  if (result != 0) {
+    TWIM0_TASKS_STOP = 1;
+  }
 
   start_tick = read_ctr();
 
@@ -242,7 +249,6 @@ int i2c_write(uint8_t addr, uint8_t *tx_buf, size_t tx_len) {
                   sizeof("ERROR: i2c_write() timeout waiting for STOPPED\r\n") -
                       1);
 
-      // peripheral recovery required
       recover_twim0();
       return -3;
     }
