@@ -7,21 +7,22 @@ A bare-metal room temperature and humidity monitor built with the nRF52840, SHT3
 
 ## Current Demo
 
-**Physical Setup**
+**Room Monitor Prototype**
 
-<img src="docs/physical-setup.jpeg" alt="nRF52840 room monitor physical setup" width="400">
-
-**LCD Output**
-
-Temperature and humidity displayed on the 1602A LCD, updated every 5 seconds.
-
-<img src="docs/lcd-demo.jpeg" alt="Temperature and humidity displayed on LCD" width="400">
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/physical-setup.jpeg" alt="Room monitor physical setup" width="100%">
+    </td>
+    <td width="50%">
+      <img src="docs/lcd-demo.jpeg" alt="LCD showing temperature and humidity" width="100%">
+    </td>
+  </tr>
+</table>
 
 **UARTE Output**
 
-SHT31 temperature and humidity readings with CRC-8 validation.
-
-<img src="docs/uarte-demo.gif" alt="SHT31 temperature and humidity readings over UARTE" width="400">
+<img src="docs/uarte-demo.gif" alt="Temperature and humidity readings over UARTE" width="400">
 
 ## Hardware
 
