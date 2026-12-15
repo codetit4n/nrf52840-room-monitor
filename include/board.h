@@ -11,4 +11,4 @@
 #define I2C_SDA_PIN 27 // P0.27
 
 #define SHT31_ADDRESS 0x44 // SHT31 sensor I2C address
-#define LCD_ADDRESS 0x20   // LCD I2C address
+#define LCD_ADDRESS 0x27   // LCD I2C address

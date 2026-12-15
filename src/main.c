@@ -1,47 +1,98 @@
+#include "lcd.h"
 #include "sht31.h"
 #include "timer.h"
 #include "twim.h"
 #include "uarte.h"
 #include "utils.h"
 
+// Format a measurement into a 16-character LCD line.
+static void format_lcd_line(char line[17], const char *label, float value,
+                            char unit) {
+  uint8_t pos = 0;
+
+  // Fill the entire line with spaces.
+  for (uint8_t i = 0; i < 16; i++) {
+    line[i] = ' ';
+  }
+  line[16] = '\0';
+
+  while (*label != '\0') {
+    line[pos++] = *label++;
+  }
+
+  // Handle negative temperatures.
+  if (value < 0.0f) {
+    line[pos++] = '-';
+    value = -value;
+  }
+
+  // Convert to hundredths, rounded.
+  uint32_t scaled = (uint32_t)(value * 100.0f + 0.5f);
+
+  uint8_t digits[10];
+  uint8_t len = format_u32(scaled / 100, digits);
+
+  for (uint8_t i = 0; i < len; i++) {
+    line[pos++] = (char)digits[i];
+  }
+
+  line[pos++] = '.';
+  line[pos++] = '0' + ((scaled % 100) / 10);
+  line[pos++] = '0' + (scaled % 10);
+  line[pos++] = ' ';
+  line[pos++] = unit;
+}
+
 int main(void) {
   init_uarte0();
   init_timer0();
   init_twim0();
 
-  uarte_write("READY!\r\n", sizeof("READY!\r\n") - 1);
+  uarte_write("\nREADY!\r\n", sizeof("READY!\r\n") - 1);
+
+  if (lcd_init() != 0) {
+    uarte_write("ERROR: LCD initialization failed\r\n",
+                sizeof("ERROR: LCD initialization failed\r\n") - 1);
+
+    while (1) {
+      delay_s(5);
+    }
+  }
+
   sht31_data_t data = {0};
+
+  char temp_line[17];
+  char hum_line[17];
 
   while (1) {
     log_br();
     uarte_write("READING DATA\r\n", sizeof("READING DATA\r\n") - 1);
+
     sht31_status_t st = sht31_get_temperature_humidity(&data);
 
     if (st == SHT31_OK) {
-      uint32_t temp = (uint32_t)(data.temperature * 100);
-      uint32_t hum = (uint32_t)(data.humidity * 100);
+      format_lcd_line(temp_line, "Temp: ", data.temperature, 'C');
+      format_lcd_line(hum_line, "Hum : ", data.humidity, '%');
 
-      uint8_t temp_str[10];
-      uint8_t hum_str[10];
+      // Log temperature and humidity over UARTE
+      uarte_write(temp_line, 16);
+      log_br();
+      uarte_write(hum_line, 16);
+      log_br();
 
-      uint8_t temp_len = format_u32(temp / 100, temp_str);
-      uint8_t hum_len = format_u32(hum / 100, hum_str);
+      // Update LCD
+      if (lcd_first_line() != 0 || lcd_write_string(temp_line) != 0 ||
+          lcd_next_line() != 0 || lcd_write_string(hum_line) != 0) {
+        uarte_write("ERROR: LCD write failed\r\n",
+                    sizeof("ERROR: LCD write failed\r\n") - 1);
+      }
+    } else {
+      if (lcd_first_line() == 0) {
+        lcd_write_string("Sensor error    ");
+      }
 
-      uint8_t temp_frac[2] = {'0' + (temp % 100) / 10, '0' + (temp % 10)};
-
-      uint8_t hum_frac[2] = {'0' + (hum % 100) / 10, '0' + (hum % 10)};
-
-      uarte_write("Temperature: ", sizeof("Temperature: ") - 1);
-      uarte_write((char *)temp_str, temp_len);
-      uarte_write(".", 1);
-      uarte_write((char *)temp_frac, 2);
-      uarte_write(" C\r\n", sizeof(" C\r\n") - 1);
-
-      uarte_write("Humidity: ", sizeof("Humidity: ") - 1);
-      uarte_write((char *)hum_str, hum_len);
-      uarte_write(".", 1);
-      uarte_write((char *)hum_frac, 2);
-      uarte_write(" %\r\n", sizeof(" %\r\n") - 1);
+      uarte_write("ERROR: SHT31 measurement failed\r\n",
+                  sizeof("ERROR: SHT31 measurement failed\r\n") - 1);
     }
 
     delay_s(5);
