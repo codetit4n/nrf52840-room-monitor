@@ -1,10 +1,15 @@
 # Progress
 
+> [!NOTE]
+> **Status: Functionally complete — pending final hardware verification.**
+>
+> The nRF52840 DK prototype successfully measures temperature and humidity, validates readings using CRC-8, and displays them on the LCD and over UARTE. Final I²C level shifting, wiring documentation, and reliability testing remain.
+
 ## 1. Project Setup
 
 - [x] Set up bare-metal project with existing UARTE logger and TIMER driver
-- [x] Connect SHT31 sensor and I²C LCD
-- [ ] Finalize I²C level shifting and wiring
+- [x] Connect and test SHT31 sensor and I²C LCD
+- [ ] Finalize wiring with the new I²C level shifter
 
 ## 2. TIMER-based Delays
 
@@ -42,13 +47,12 @@
 - [x] Log temperature and humidity over UARTE
 - [x] Handle SHT31 communication and CRC errors
 - [x] Handle LCD communication errors
-- [ ] Test reliable continuous operation
-- [ ] Finalize wiring documentation and LCD demo
+- [ ] Verify reliable continuous operation with final wiring
 
-## 7. Standalone Hardware and Power
+## 7. Final Documentation
 
-- [ ] Migrate firmware to nice!nano-compatible nRF52840 board
-- [ ] Implement battery-powered operation
-- [ ] Replace blocking delays with low-power sleep and RTC wakeups
-- [ ] Measure active and sleep current consumption
-- [ ] Test battery runtime and reliability
+- [x] Document implementation and development progress
+- [x] Add UARTE and LCD demos
+- [ ] Update physical setup photograph with final wiring
+- [ ] Add circuit/wiring diagram
+- [ ] Finalize and create v1.0 release
