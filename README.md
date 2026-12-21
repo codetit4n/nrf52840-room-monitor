@@ -4,7 +4,15 @@ A bare-metal room temperature and humidity monitor built with the nRF52840, SHT3
 
 ## Physical Setup
 
-<img src="docs/physical-setup.jpeg" alt="nRF52840 room monitor with SHT31 sensor, I²C level shifter, and LCD" width="600">
+<img src="docs/physical-setup.jpeg" alt="nRF52840 room monitor with SHT31 sensor, I²C level shifter, and LCD" width="400">
+
+## Wiring Diagram
+
+![Room monitor wiring diagram](docs/room-monitor-wiring/room-monitor-wiring.svg)
+
+The diagram is a simplified functional schematic. Development board and module support circuitry are omitted, and the PCA9306 represents the external bidirectional I²C level shifter.
+
+**KiCad files:** [Schematic](docs/room-monitor-wiring/room-monitor-wiring.kicad_sch) · [Project](docs/room-monitor-wiring/room-monitor-wiring.kicad_pro)
 
 ## Hardware
 
