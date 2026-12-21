@@ -1,7 +1,5 @@
 #pragma once
 
-#include "board.h"
-
 #define LCD_COLS 16u
 #define LCD_ROWS 2u
 

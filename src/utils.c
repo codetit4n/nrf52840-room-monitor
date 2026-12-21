@@ -96,3 +96,40 @@ void delay_s(uint32_t s) {
   } while (ctr < s * 1000000u);
   stop_timer();
 }
+
+// Format a measurement into a 16-character LCD line.
+void format_lcd_line(char line[17], const char *label, float value, char unit) {
+  uint8_t pos = 0;
+
+  // Fill the entire line with spaces.
+  for (uint8_t i = 0; i < 16; i++) {
+    line[i] = ' ';
+  }
+  line[16] = '\0';
+
+  while (*label != '\0') {
+    line[pos++] = *label++;
+  }
+
+  // Handle negative temperatures.
+  if (value < 0.0f) {
+    line[pos++] = '-';
+    value = -value;
+  }
+
+  // Convert to hundredths, rounded.
+  uint32_t scaled = (uint32_t)(value * 100.0f + 0.5f);
+
+  uint8_t digits[10];
+  uint8_t len = format_u32(scaled / 100, digits);
+
+  for (uint8_t i = 0; i < len; i++) {
+    line[pos++] = (char)digits[i];
+  }
+
+  line[pos++] = '.';
+  line[pos++] = '0' + ((scaled % 100) / 10);
+  line[pos++] = '0' + (scaled % 10);
+  line[pos++] = ' ';
+  line[pos++] = unit;
+}

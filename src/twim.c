@@ -3,7 +3,6 @@
 #include "gpio.h"
 #include "timer.h"
 #include "uarte.h"
-#include "utils.h"
 
 #define I2C_TIMEOUT_TICKS 10000000u // 10 seconds at 1 MHz
 

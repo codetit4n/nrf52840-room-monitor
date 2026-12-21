@@ -1,37 +1,17 @@
 # nrf52840-room-monitor
 
-> [!NOTE]
-> **Status: Functionally complete — final hardware verification pending.**
->
-> The bare-metal nRF52840 DK prototype is operational. Final I²C level shifting, stability testing, and wiring documentation remain before release.
-
 A bare-metal room temperature and humidity monitor built with the nRF52840, SHT31 sensor, and an I²C LCD display. Features handwritten peripheral drivers without relying on an SDK or HAL.
 
-## Current Demo
+## Physical Setup
 
-**Room Monitor Prototype**
-
-<table>
-  <tr>
-    <td width="50%">
-      <img src="docs/physical-setup.jpeg" alt="Room monitor physical setup" width="100%">
-    </td>
-    <td width="50%">
-      <img src="docs/lcd-demo.jpeg" alt="LCD showing temperature and humidity" width="100%">
-    </td>
-  </tr>
-</table>
-
-**UARTE Output**
-
-<img src="docs/uarte-demo.gif" alt="Temperature and humidity readings over UARTE" width="400">
+<img src="docs/physical-setup.jpeg" alt="nRF52840 room monitor with SHT31 sensor, I²C level shifter, and LCD" width="600">
 
 ## Hardware
 
 - [nRF52840 Development Kit](https://www.nordicsemi.com/Products/Development-hardware/nRF52840-DK)
 - GY-SHT31-D temperature and humidity sensor
 - 1602A LCD with PCF8574 I²C backpack
-- Bidirectional I²C level shifter (final integration pending)
+- 4-channel bidirectional I²C level shifter (3.3 V ↔ 5 V)
 
 ## Software
 
@@ -41,23 +21,31 @@ Bare-metal C, register-level TWIM (I²C) with EasyDMA, UARTE logging, TIMER-base
 
 The nRF52840 communicates with the SHT31 sensor and PCF8574 LCD backpack over I²C. Temperature and relative humidity are measured every 5 seconds, validated using CRC-8, and displayed on the LCD and over UARTE.
 
-The LCD driver implements 4-bit initialization and character output through the PCF8574 I²C expander.
+The SHT31 driver handles measurement commands, data acquisition, CRC verification, and conversion to temperature (°C) and relative humidity (%RH).
+
+The LCD driver implements 4-bit initialization, commands, and character output through the PCF8574 I²C expander. Sensor measurements continue to be logged over UARTE even if LCD initialization or communication fails.
 
 The project focuses on learning I²C communication and implementing peripheral drivers directly using hardware registers.
 
-### Hardware Note
+### Hardware Connections
 
-The initially tested TXS0108E level shifter did not reliably communicate with the LCD backpack. During debugging, the LCD's SDA and SCL lines were temporarily connected directly to the nRF52840's I²C bus while the LCD remained powered at 5 V.
+The SHT31 and nRF52840 share a 3.3 V I²C bus. The LCD backpack operates at 5 V and communicates through a bidirectional I²C level shifter.
 
-**This configuration is not electrically safe or recommended**, as the backpack's pull-up resistors may expose the nRF52840 GPIO pins to 5 V.
-
-A dedicated I²C level shifter has been ordered. Final wiring and reliability testing are pending, and the hardware documentation will be updated after verification.
+| Signal      | Connection                             |
+| ----------- | -------------------------------------- |
+| SDA (3.3 V) | DK P0.27, SHT31 SDA, level shifter LV1 |
+| SCL (3.3 V) | DK P0.26, SHT31 SCL, level shifter LV2 |
+| SDA (5 V)   | Level shifter HV1, LCD SDA             |
+| SCL (5 V)   | Level shifter HV2, LCD SCL             |
+| 3.3 V       | SHT31 VIN, level shifter LV            |
+| 5 V         | LCD VCC, level shifter HV              |
+| GND         | Common ground for all components       |
 
 ## Progress
 
 Development milestones and implementation status are tracked in [PROGRESS.md](./PROGRESS.md).
 
-### Commands
+## Commands
 
 **Clean**
 
@@ -82,7 +70,3 @@ nrfutil device program --firmware build/room-monitor.hex --options chip_erase_mo
 ```sh
 minicom -D /dev/ttyACM0 -b 1000000
 ```
-
-## Future Work
-
-A compact, battery-powered version using a smaller nRF52840 board may be explored independently. It is outside the scope of this prototype.

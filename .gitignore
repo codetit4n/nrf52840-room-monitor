@@ -1,4 +1,5 @@
 # Prerequisites
+
 *.d
 
 # Object files
@@ -55,3 +56,5 @@ dkms.conf
 *.dwo
 build
 .cache
+
+.history
